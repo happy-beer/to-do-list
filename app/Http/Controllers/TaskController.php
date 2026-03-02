@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Task;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 
 class TaskController extends Controller
 {
@@ -13,15 +13,9 @@ class TaskController extends Controller
         return response()->json(Task::all());
     }
 
-    public function store(Request $request)
+    public function store(StoreTaskRequest $request)
     {
-        $data = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'status' => ['required', Rule::in(['new', 'in_progress', 'finished'])],
-        ]);
-
-        $task = Task::create($data);
+        $task = Task::create($request->validated());
 
         return response()->json($task, 201);
     }
@@ -31,15 +25,9 @@ class TaskController extends Controller
         return response()->json($task);
     }
 
-    public function update(Request $request, Task $task)
+    public function update(UpdateTaskRequest $request, Task $task)
     {
-        $data = $request->validate([
-            'title' => ['sometimes', 'required', 'string', 'max:255'],
-            'description' => ['sometimes', 'nullable', 'string'],
-            'status' => ['sometimes', 'required', Rule::in(['new', 'in_progress', 'finished'])],
-        ]);
-
-        $task->update($data);
+        $task->update($request->validated());
 
         return response()->json($task);
     }
